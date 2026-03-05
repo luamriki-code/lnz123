@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel Flex</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial, Helvetica, sans-serif;
+background:#050510;
+color:white;
+overflow:hidden;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:0;
+}
+
+.login-container{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+z-index:2;
+background:rgba(20,20,40,0.6);
+backdrop-filter:blur(10px);
+padding:40px;
+border-radius:15px;
+text-align:center;
+width:300px;
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+margin-bottom:20px;
+color:#7df9ff;
+}
+
+input{
+width:100%;
+padding:12px;
+border:none;
+border-radius:8px;
+margin-bottom:15px;
+background:#111;
+color:white;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:8px;
+background:#7df9ff;
+color:black;
+font-weight:bold;
+cursor:pointer;
+}
+
+.error{
+color:#ff6b6b;
+margin-top:10px;
+font-size:14px;
+}
+
+.dashboard{
+display:none;
+position:absolute;
+z-index:2;
+width:100%;
+height:100%;
+}
+
+.sidebar{
+width:220px;
+height:100%;
+background:#0b0b1a;
+position:absolute;
+left:0;
+top:0;
+padding:20px;
+}
+
+.main{
+margin-left:240px;
+padding:30px;
+}
+
+.card{
+background:#12122a;
+padding:20px;
+border-radius:12px;
+margin-bottom:20px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="galaxy"></canvas>
+
+<div class="login-container" id="loginBox">
+<div class="logo">Flex Panel</div>
+
+<input type="password" id="password" placeholder="Digite a senha">
+
+<button onclick="login()">Entrar</button>
+
+<div class="error" id="error"></div>
+</div>
+
+<div class="dashboard" id="dashboard">
+
+<div class="sidebar">
+<h2>Flex</h2>
+<p>Dashboard</p>
+<p>Configurações</p>
+</div>
+
+<div class="main">
+<h1>Painel Administrativo</h1>
+
+<div class="card">Widget 1</div>
+<div class="card">Widget 2</div>
+<div class="card">Widget 3</div>
+
+</div>
+</div>
+
+<script>
+function login(){
+
+let pass = document.getElementById("password").value;
+
+if(pass === "lnz123"){
+document.getElementById("loginBox").style.display="none";
+document.getElementById("dashboard").style.display="block";
+}
+else{
+document.getElementById("error").innerText="Senha inválida";
+}
+
+}
+</script>
+
+<script>
+const canvas = document.getElementById("galaxy");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+let total = 120;
+
+class Particle{
+constructor(){
+this.x = Math.random()*canvas.width;
+this.y = Math.random()*canvas.height;
+this.vx = (Math.random()-0.5)*0.5;
+this.vy = (Math.random()-0.5)*0.5;
+}
+
+move(){
+this.x += this.vx;
+this.y += this.vy;
+
+if(this.x<0||this.x>canvas.width) this.vx*=-1;
+if(this.y<0||this.y>canvas.height) this.vy*=-1;
+}
+
+draw(){
+ctx.beginPath();
+ctx.arc(this.x,this.y,2,0,Math.PI*2);
+ctx.fillStyle="#7df9ff";
+ctx.fill();
+}
+}
+
+for(let i=0;i<total;i++){
+particles.push(new Particle());
+}
+
+function connect(){
+for(let a=0;a<particles.length;a++){
+for(let b=a;b<particles.length;b++){
+
+let dx = particles[a].x - particles[b].x;
+let dy = particles[a].y - particles[b].y;
+let dist = Math.sqrt(dx*dx+dy*dy);
+
+if(dist < 120){
+
+ctx.strokeStyle="rgba(125,249,255,0.15)";
+ctx.lineWidth=1;
+
+ctx.beginPath();
+ctx.moveTo(particles[a].x,particles[a].y);
+ctx.lineTo(particles[b].x,particles[b].y);
+ctx.stroke();
+
+}
+
+}
+}
+}
+
+function animate(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+particles.forEach(p=>{
+p.move();
+p.draw();
+});
+
+connect();
+
+requestAnimationFrame(animate);
+}
+
+animate();
+
+window.addEventListener("resize",()=>{
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
